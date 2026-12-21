@@ -1,0 +1,122 @@
+# NTTDATA — Implementación generada por KOSMO
+
+## Contexto
+Este proyecto fue generado y es mantenido por KOSMO (Spec-Driven Development).
+Cada Feature corresponde a un conjunto de Requirements EARS.
+El desarrollo es **test-first**: nunca se da una tarea por terminada sin validaciones verdes.
+
+## Stack
+- Next.js 16 (App Router) + React 19 + TypeScript estricto
+- Drizzle ORM + SQLite (better-sqlite3)
+- Vitest para tests
+- Bootstrap 5 + Design System propio (`src/components/ui/`)
+- ESLint (flat config)
+
+## Comandos
+```bash
+npm install              # instalar dependencias
+npx tsc --noEmit         # typecheck
+npx eslint .             # lint
+npx vitest run           # tests (suite completa)
+npx next build           # compilación de producción
+```
+
+## Pipeline de validación (ejecutado automáticamente por KOSMO)
+La herramienta `bash` está deshabilitada en este entorno aislado: **NO intentes ejecutar comandos de shell ni instalaciones**.
+Al finalizar tu turno de edición, KOSMO ejecutará automáticamente este pipeline de validación y, si algún paso falla, te devolverá los errores exactos para que los corrijas:
+1. `npx tsc --noEmit` — cero errores de tipos.
+2. `npx eslint .` — cero errores de lint.
+3. `npx vitest run` — todos los tests pasan.
+4. `npx next build` — la compilación de producción es exitosa.
+
+**Regla de cierre:** entrega los archivos completos y consistentes (tipos estrictos, imports válidos, tests y registro en `feature-registry.ts`) para que las 4 validaciones pasen sin dejar trabajo pendiente. Si recibes errores de validación en un turno de corrección, corrige la causa raíz en los archivos afectados sin omitir tests ni desactivar reglas.
+
+## Skills disponibles (Cargar antes de codificar)
+- `.opencode/skills/kosmo-implementation/SKILL.md`: Clean Architecture y TypeScript.
+- `.opencode/skills/kosmo-testing/SKILL.md` (o `tdd`): TDD Vitest, patrón AAA y cobertura obligatoria.
+- `.opencode/skills/kosmo-drizzle/SKILL.md`: Drizzle ORM sobre SQLite, tipado de esquemas y queries.
+- `.opencode/skills/kosmo-nextjs/SKILL.md`: Next.js 16 App Router con Server Components y APIs.
+- `.opencode/skills/kosmo-ui/SKILL.md`: UI funcional con Bootstrap 5, mapa navegacional y diseño consistente.
+
+## Persistencia 100% Real y Cero Mocks (NON-NEGOTIABLE)
+Toda funcionalidad que involucre datos persistentes DEBE leer y escribir en la base de datos SQLite real mediante Drizzle ORM (`src/db/`).
+1. **CERO MOCKS EN RUNTIME**:
+   - PROHIBIDO el uso de arrays en memoria (`let items = []`), `useState` como única persistencia de negocio, o datos dummy simulados al enviar formularios o ejecutar acciones.
+   - Todo envío de formulario, creación, actualización o eliminación DEBE ejecutar una mutación real en SQLite (`db.insert()`, `db.update()`, `db.delete()`).
+2. **Mutaciones con Server Actions (`"use server"`)**:
+   - Para mutar datos, crea Server Actions en `src/features/<slug>/actions.ts` con directiva `"use server"` al inicio del archivo.
+   - La acción importa `db` desde `@/db`, valida datos con `logic.ts`, ejecuta la mutación con Drizzle, llama a `revalidatePath('/<slug>')` de Next.js para refrescar la UI automáticamente, y retorna el resultado `{ success: true, ... }` o `{ success: false, error: ... }`.
+   - **PROHIBIDO importar `@/db` en componentes de cliente (`'use client'`)**: Los Client Components llaman a la Server Action asíncrona importada desde `./actions`.
+3. **Lectura de Datos en Server Components**:
+   - `src/app/<slug>/page.tsx` es un Server Component asíncrono (`async function`) que consulta directamente los datos reales de la BD con `db.select()` y los pasa como props a los componentes interactivos.
+4. **Semillas de Datos Maestros (Seed Data)**:
+   - Si la feature depende de catálogos o entidades maestras (ej. tipos de productos, sucursales, roles, categorías), la consulta o acción debe verificar si la tabla está vacía y auto-insertar registros iniciales realistas para que la app sea 100% interactiva desde el primer despliegue.
+
+## UI, Navegación y Diseño con Bootstrap 5 (NON-NEGOTIABLE)
+Toda feature termina con una pantalla funcional que el usuario puede abrir y usar.
+**PROHIBIDO el uso de Tailwind CSS.**
+
+1. **Ruta y slice**: `src/app/<slug>/page.tsx` + `src/features/<slug>/` con `manifest.ts`,
+   `logic.ts`, `actions.ts` y `components/`. Registrar el manifest en `src/lib/feature-registry.ts`
+   (en el array `features` o agrupado en `featureGroups` según rol o dominio funcional).
+2. **Desacople y Entidades Compartidas**:
+   - Los slices en `src/features/<slug>/` no se importan directamente entre sí.
+   - Las entidades de negocio, tipos y operaciones comunes a múltiples características se
+     ubican en `src/domain/<entidad>/`. Cualquier slice puede importar de `src/domain/`.
+   - Borrar una feature = eliminar su carpeta de slice y su entrada en el registro sin romper el dominio compartido.
+3. **Modelo mental**: nav persistente con la feature activa (agrupada por actor/rol si aplica), home con la visión del proyecto
+   y tarjetas de acceso, estados vacío/error/loading claros, español neutro.
+4. **Adaptación al tipo de web**: detecta la naturaleza del negocio desde las directivas UX
+   (storefront, dashboard, workflow, contenido o saas_tool) y usa los componentes recomendados.
+5. **Diseño consistente**: solo componentes de `src/components/ui/` (Button, Card, Table, Stat,
+   Badge, BadgeStatus, Input, Select, Label, Textarea, Modal, Tabs, Alert, Steps, EmptyState, PageHeader)
+   y clases de Bootstrap 5; nada de estilos inline sueltos, degradados genéricos, emojis o lorem ipsum.
+6. **Interacción Multi-Rol (Crucial)**: Si una característica involucra a más de un actor/rol (ej. Médico y Paciente, Empleado y Administrador), la interfaz NO debe sesgarse a un solo rol. Debe ofrecer la perspectiva y controles de acción de cada rol participante (mediante `<Tabs>` por rol o selector de perspectiva) para que se pueda interactuar y validar el flujo completo de todos los roles.
+
+## TDD (obligatorio)
+Antes de escribir cualquier test, carga la skill `.opencode/skills/tdd/SKILL.md` (o `kosmo-testing`).
+Sigue estrictamente **Red-Green-Refactor**: test que falla → implementación mínima → refactor.
+Toda funcionalidad nueva debe tener al menos happy path + error path cubiertos.
+
+## Estructura
+```text
+src/
+  app/           ← Next.js App Router (pages, layouts, API routes)
+  components/    ← Componentes React reutilizables y design system
+  db/            ← Schema Drizzle, migraciones, cliente de base de datos
+  domain/        ← Entidades de negocio, tipos y lógica compartida inter-feature
+  features/      ← Slices verticales por feature (consumen src/domain/ y componentes compartidos)
+  lib/           ← Utilidades, catálogo de navegación (feature-registry.ts)
+  styles/        ← Estilos globales
+tests/           ← Tests Vitest
+```
+
+## Convenciones (NON-NEGOTIABLE)
+1. TypeScript estricto (`strict: true`). Cero `any` sin justificación.
+2. Server Components por defecto; `'use client'` solo cuando necesario.
+3. Drizzle ORM para toda persistencia. No SQL raw.
+4. Cada archivo tiene un propósito único.
+5. Nombres en inglés para código; UI en español.
+6. Errores de API estructurados (status + `detail`), nunca strings sueltos.
+
+## MCP Tools disponibles
+- `get_requirements(feature_id)`: Obtener requirements EARS de una feature.
+- `get_traceability(feature_id)`: Obtener archivos ya trazados a una feature.
+- `get_related_features(feature_id)`: Features relacionadas para evitar duplicación.
+- **token-savior**: para navegar el código generado usa sus tools (`find_symbol`,
+  `get_edit_context`, `search_codebase`, `get_change_impact`) ANTES que grep/lectura de archivos.
+- **context7**: para firmas exactas de Next.js, React, Drizzle, Tailwind o Vitest,
+  consulta context7 en lugar de adivinar APIs de memoria.
+
+## Anti-patrones prohibidos
+- Lógica de negocio dentro de server components de rutas.
+- `any` para silenciar errores de tipos.
+- SQL raw fuera de Drizzle.
+- Instalar dependencias sin justificación.
+- Dejar tests rotos o saltarse validaciones para "avanzar".
+
+## Reglas de modificación
+- No instalar dependencias sin justificación.
+- No modificar archivos de configuración raíz sin aprobación.
+- Cada feature nueva debe tener tests.
+- Respetar archivos existentes de otras features.
