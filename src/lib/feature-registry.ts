@@ -1,4 +1,12 @@
 import type { FeatureGroup, FeatureManifest } from "@/features/types";
 
-export const features: FeatureManifest[] = [];
-export const featureGroups: FeatureGroup[] = [];
+import { publicarVacantesConRequisitosManifest } from "@/features/publicar-vacantes-con-requisitos/manifest";
+
+export const features: FeatureManifest[] = [publicarVacantesConRequisitosManifest];
+
+export const featureGroups: FeatureGroup[] = [
+  {
+    label: "Área Reclutador",
+    features: [publicarVacantesConRequisitosManifest],
+  },
+];
