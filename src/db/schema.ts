@@ -45,9 +45,26 @@ export const candidatos = sqliteTable("candidatos", {
     .$defaultFn(() => new Date()),
 });
 
+export const candidatoHistorial = sqliteTable("candidato_historial", {
+  id: text("id").primaryKey(),
+  candidatoId: text("candidato_id")
+    .notNull()
+    .references(() => candidatos.id),
+  etapaAnterior: text("etapa_anterior").notNull(),
+  etapaNueva: text("etapa_nueva").notNull(),
+  resultado: text("resultado").notNull(),
+  fecha: integer("fecha", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  responsable: text("responsable").notNull(),
+  detalle: text("detalle"),
+});
+
 export type Vacante = typeof vacantes.$inferSelect;
 export type NewVacante = typeof vacantes.$inferInsert;
 export type VacanteHistorial = typeof vacanteHistorial.$inferSelect;
 export type NewVacanteHistorial = typeof vacanteHistorial.$inferInsert;
 export type Candidato = typeof candidatos.$inferSelect;
 export type NewCandidato = typeof candidatos.$inferInsert;
+export type CandidatoHistorial = typeof candidatoHistorial.$inferSelect;
+export type NewCandidatoHistorial = typeof candidatoHistorial.$inferInsert;

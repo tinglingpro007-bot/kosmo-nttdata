@@ -4,23 +4,23 @@
   /* ═══ KOSMO DESIGN TOKENS (Adaptables por proyecto) ═══ */
 
   /* Paleta semántica */
-  --app-primary: #0078a8;
-  --app-primary-rgb: 0, 120, 168;
-  --app-secondary: #816c63;
-  --app-secondary-rgb: 129, 108, 99;
+  --app-primary: #007aa1;
+  --app-primary-rgb: 0, 122, 161;
+  --app-secondary: #826c65;
+  --app-secondary-rgb: 130, 108, 101;
   --app-success: #36912e;
   --app-success-rgb: 54, 145, 46;
   --app-warning: #cd8800;
   --app-warning-rgb: 205, 136, 0;
   --app-danger: #cc2827;
   --app-danger-rgb: 204, 40, 39;
-  --app-accent: #6877d3;
-  --app-accent-rgb: 104, 119, 211;
+  --app-accent: #5c7ad3;
+  --app-accent-rgb: 92, 122, 211;
 
   /* Superficies y texto */
-  --app-body-bg: #f5fbfe;
+  --app-body-bg: #f4fcfe;
   --app-card-bg: #ffffff;
-  --app-muted-bg: #e4f1f6;
+  --app-muted-bg: #e4f1f5;
   --app-muted-text: #64748b;
   --app-border: #e2e8f0;
   --app-text: #1e293b;
