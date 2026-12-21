@@ -3,9 +3,6 @@
   "instructions": [
     "AGENTS.md"
   ],
-  "plugin": [
-    "@dietrichgebert/ponytail"
-  ],
   "mcp": {
     "kosmo-context": {
       "type": "remote",
