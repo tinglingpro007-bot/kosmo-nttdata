@@ -90,47 +90,54 @@ export function VacanteWorkspace({
       )}
 
       {rol === "candidato" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Consulta tu postulación</CardTitle>
-            <CardDescription>
-              Selecciona tu nombre para conocer el estado de tu postulación.
-            </CardDescription>
-          </CardHeader>
-          <CardBody className="d-flex flex-column gap-3">
-            {candidatos.length === 0 ? (
-              <EmptyState
-                icon={User}
-                title="Aún no hay candidatos registrados"
-                description="Cuando un reclutador registre tu postulación, podrás consultarla aquí."
-              />
-            ) : (
-              <>
-                <div>
-                  <Label htmlFor="candidato">Candidato</Label>
-                  <Select
-                    id="candidato"
-                    value={candidatoId}
-                    onChange={(e) => setCandidatoId(e.target.value)}
-                  >
-                    <option value="">Selecciona tu nombre</option>
-                    {candidatos.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nombre}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-                {candidatoSeleccionado && (
-                  <PostulacionDetalle
-                    candidato={candidatoSeleccionado}
-                    vacantes={vacantes}
+        <div className="row g-3">
+          <div className="col-12 col-lg-6">
+            <CandidateForm vacantes={vacantes} />
+          </div>
+          <div className="col-12 col-lg-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Consulta tu postulación</CardTitle>
+                <CardDescription>
+                  Selecciona tu nombre para conocer el estado de tu postulación.
+                </CardDescription>
+              </CardHeader>
+              <CardBody className="d-flex flex-column gap-3">
+                {candidatos.length === 0 ? (
+                  <EmptyState
+                    icon={User}
+                    title="Aún no hay candidatos registrados"
+                    description="Cuando se registre tu postulación, podrás consultarla aquí."
                   />
+                ) : (
+                  <>
+                    <div>
+                      <Label htmlFor="candidato">Candidato</Label>
+                      <Select
+                        id="candidato"
+                        value={candidatoId}
+                        onChange={(e) => setCandidatoId(e.target.value)}
+                      >
+                        <option value="">Selecciona tu nombre</option>
+                        {candidatos.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.nombre}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                    {candidatoSeleccionado && (
+                      <PostulacionDetalle
+                        candidato={candidatoSeleccionado}
+                        vacantes={vacantes}
+                      />
+                    )}
+                  </>
                 )}
-              </>
-            )}
-          </CardBody>
-        </Card>
+              </CardBody>
+            </Card>
+          </div>
+        </div>
       )}
 
       <VacanteDetailModal

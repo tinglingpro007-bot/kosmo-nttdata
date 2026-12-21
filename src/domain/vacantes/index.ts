@@ -5,6 +5,10 @@ export type VacanteEstado = (typeof VACANTE_ESTADOS)[number];
 
 export const ESTADO_VACANTE_INICIAL: VacanteEstado = "Abierta";
 
+export function soloVacantesAbiertas<T extends { estado: string }>(vacantes: readonly T[]): T[] {
+  return vacantes.filter((vacante) => vacante.estado === ESTADO_VACANTE_INICIAL);
+}
+
 export interface VacanteInput {
   cargo: string;
   area: string;

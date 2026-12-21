@@ -46,6 +46,6 @@ export function registrarCandidato(database: typeof db, input: CandidatoInput): 
       vacanteId: vacante.id,
       estado: ESTADO_CANDIDATO_INICIAL,
     }).run();
-    return { success: true, mensaje: "Candidato registrado correctamente." };
+    return { success: true, mensaje: "Candidato registrado correctamente" };
   }, { behavior: "immediate" });
 }

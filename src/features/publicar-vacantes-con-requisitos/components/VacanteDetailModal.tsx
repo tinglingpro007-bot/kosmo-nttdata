@@ -174,7 +174,9 @@ export function VacanteDetailModal({
                     timestamp={formatearFecha(h.fecha)}
                     description={h.detalle}
                     variant={h.accion === "CREACION" ? "primary" : "warning"}
-                  />
+                  >
+                    <span className="text-secondary small">Responsable: {h.responsable}</span>
+                  </TimelineItem>
                 ))}
               </Timeline>
             )}

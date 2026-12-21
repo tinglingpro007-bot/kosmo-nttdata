@@ -1,6 +1,27 @@
 import { describe, expect, it } from "vitest";
 
 import { validarVacanteParaPostulacion, yaTienePostulacion } from "@/features/registrar-candidatos-a-vacantes/logic";
+import { soloVacantesAbiertas } from "@/domain/vacantes";
+
+describe("soloVacantesAbiertas", () => {
+  it("ofrece únicamente vacantes abiertas", () => {
+    // Arrange
+    const vacantes = [{ id: "a", estado: "Abierta" }, { id: "c", estado: "Cerrada" }];
+    // Act
+    const result = soloVacantesAbiertas(vacantes);
+    // Assert
+    expect(result).toEqual([{ id: "a", estado: "Abierta" }]);
+  });
+
+  it("devuelve una lista vacía si no hay vacantes abiertas", () => {
+    // Arrange
+    const vacantes = [{ id: "c", estado: "Cerrada" }];
+    // Act
+    const result = soloVacantesAbiertas(vacantes);
+    // Assert
+    expect(result).toEqual([]);
+  });
+});
 
 const vacante = { estado: "Abierta", cargo: "Analista", area: "Tecnología", fechaApertura: "2026-01-01" };
 

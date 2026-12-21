@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Steps } from "@/components/ui/steps";
+import { soloVacantesAbiertas } from "@/domain/vacantes";
 import { validarCandidato } from "../logic";
 import { registrarCandidatoAction } from "../actions";
 import type { ApplicationView, VacancyView } from "../types";
@@ -24,7 +25,8 @@ export function RegistrationForm({ vacantes, postulaciones }: { vacantes: Vacanc
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<{ kind: "success" | "danger"; message: string } | null>(null);
   const [pending, startTransition] = useTransition();
-  const selectedVacancy = vacantes.find((v) => v.id === form.vacanteId);
+  const openVacancies = soloVacantesAbiertas(vacantes);
+  const selectedVacancy = openVacancies.find((v) => v.id === form.vacanteId);
 
   function next() {
     setFeedback(null);
@@ -33,8 +35,8 @@ export function RegistrationForm({ vacantes, postulaciones }: { vacantes: Vacanc
       setErrors(result.errores);
       if (!result.ok) return;
     }
-    if (step === 2 && !form.vacanteId) {
-      setErrors({ vacanteId: "Debe seleccionar una vacante" });
+    if (step === 2 && !selectedVacancy) {
+      setErrors({ vacanteId: "Debe seleccionar una vacante abierta" });
       return;
     }
     setErrors({});
@@ -84,11 +86,11 @@ export function RegistrationForm({ vacantes, postulaciones }: { vacantes: Vacanc
           <div className="col-12 col-md-6"><Label htmlFor="candidate-phone">Teléfono (opcional)</Label><Input id="candidate-phone" value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} /></div>
         </div>}
         {step === 2 && <div className="d-flex flex-column gap-3">
-          {vacantes.length === 0 ? <Alert variant="warning">No hay vacantes registradas. <Link href="/publicar-vacantes-con-requisitos">Registrar una vacante</Link>.</Alert> : <div>
+          {openVacancies.length === 0 ? <Alert variant="warning">No hay vacantes abiertas. <Link href="/publicar-vacantes-con-requisitos">Registrar una vacante</Link>.</Alert> : <div>
             <Label htmlFor="candidate-vacancy">Vacante</Label>
             <Select id="candidate-vacancy" value={form.vacanteId} isInvalid={Boolean(errors.vacanteId)} onChange={(e) => setForm({ ...form, vacanteId: e.target.value })}>
               <option value="">Selecciona una vacante</option>
-              {vacantes.map((v) => <option key={v.id} value={v.id}>{v.cargo || "Sin cargo"} — {v.area || "Sin área"} ({v.estado})</option>)}
+              {openVacancies.map((v) => <option key={v.id} value={v.id}>{v.cargo || "Sin cargo"} — {v.area || "Sin área"} ({v.estado})</option>)}
             </Select>
             {errors.vacanteId && <div className="text-danger small">{errors.vacanteId}</div>}
           </div>}
@@ -97,7 +99,7 @@ export function RegistrationForm({ vacantes, postulaciones }: { vacantes: Vacanc
         {step === 3 && <div className="border rounded p-3"><p className="mb-2"><strong>Candidato:</strong> {form.nombre} — {form.email}</p><p className="mb-2"><strong>Vacante:</strong> {selectedVacancy?.cargo} — {selectedVacancy?.area}</p><BadgeStatus status="pending" label="Pendiente de confirmación" /></div>}
         <div className="d-flex flex-wrap gap-2">
           {step > 1 && <Button variant="outline" onClick={() => { setStep(step - 1); setFeedback(null); }} disabled={pending}>Atrás</Button>}
-          {step < 3 ? <Button onClick={next} disabled={step === 2 && vacantes.length === 0}>Siguiente</Button> : <Button onClick={submit} disabled={pending}>{pending ? "Guardando..." : "Confirmar registro"}</Button>}
+          {step < 3 ? <Button onClick={next} disabled={step === 2 && openVacancies.length === 0}>Siguiente</Button> : <Button onClick={submit} disabled={pending}>{pending ? "Guardando..." : "Confirmar registro"}</Button>}
         </div>
       </CardBody>
     </Card>

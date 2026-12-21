@@ -1,6 +1,7 @@
 import { desc } from "drizzle-orm";
 
 import { PageHeader } from "@/components/ui/page-header";
+import { Alert } from "@/components/ui/alert";
 import { db } from "@/db";
 import { candidatos, vacanteHistorial, vacantes } from "@/db/schema";
 import { VacanteWorkspace } from "@/features/publicar-vacantes-con-requisitos/components/VacanteWorkspace";
@@ -11,6 +12,22 @@ import type {
 } from "@/features/publicar-vacantes-con-requisitos/types";
 
 export default async function PublicarVacantesPage() {
+  try {
+    return await renderVacantes();
+  } catch (error) {
+    console.error("Error al consultar vacantes:", error);
+    return (
+      <div className="d-flex flex-column gap-4">
+        <PageHeader title="Publicar vacantes con requisitos" />
+        <Alert variant="danger" title="No se pudieron cargar las vacantes">
+          Vuelve a cargar la página para intentarlo nuevamente.
+        </Alert>
+      </div>
+    );
+  }
+}
+
+async function renderVacantes() {
   const [filasVacantes, filasCandidatos, filasHistorial] = await Promise.all([
     db.select().from(vacantes).orderBy(desc(vacantes.createdAt)),
     db.select().from(candidatos).orderBy(desc(candidatos.createdAt)),

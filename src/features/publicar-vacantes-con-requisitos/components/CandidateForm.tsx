@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { UserPlus } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Toast, ToastContainer } from "@/components/ui/toast";
 import { validarCandidato } from "@/domain/candidatos";
+import { soloVacantesAbiertas } from "@/domain/vacantes";
 
 import { registrarCandidatoAction } from "../actions";
 import type { VacanteView } from "../types";
@@ -33,10 +34,7 @@ const FORM_INICIAL = {
 };
 
 export function CandidateForm({ vacantes }: CandidateFormProps) {
-  const abiertas = useMemo(
-    () => vacantes.filter((v) => v.estado === "Abierta"),
-    [vacantes],
-  );
+  const abiertas = soloVacantesAbiertas(vacantes);
 
   const [form, setForm] = useState(FORM_INICIAL);
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -81,6 +79,7 @@ export function CandidateForm({ vacantes }: CandidateFormProps) {
         setMensaje(resultado.mensaje);
         setForm(FORM_INICIAL);
       } else {
+        setErrores(resultado.errores ?? {});
         setError(resultado.error ?? "No se pudo registrar el candidato.");
       }
     });
@@ -101,8 +100,8 @@ export function CandidateForm({ vacantes }: CandidateFormProps) {
             No hay vacantes abiertas para registrar candidatos.
           </Alert>
         ) : (
-          <>
-            <div>
+          <div className="row g-3">
+            <div className="col-12">
               <Label htmlFor="vacanteId">Vacante</Label>
               <Select
                 id="vacanteId"
@@ -121,7 +120,7 @@ export function CandidateForm({ vacantes }: CandidateFormProps) {
                 <div className="text-danger small mt-1">{errores.vacanteId}</div>
               )}
             </div>
-            <div>
+            <div className="col-12 col-md-6">
               <Label htmlFor="nombre">Nombre completo</Label>
               <Input
                 id="nombre"
@@ -134,7 +133,7 @@ export function CandidateForm({ vacantes }: CandidateFormProps) {
                 <div className="text-danger small mt-1">{errores.nombre}</div>
               )}
             </div>
-            <div>
+            <div className="col-12 col-md-6">
               <Label htmlFor="email">Correo electrónico</Label>
               <Input
                 id="email"
@@ -148,7 +147,7 @@ export function CandidateForm({ vacantes }: CandidateFormProps) {
                 <div className="text-danger small mt-1">{errores.email}</div>
               )}
             </div>
-            <div>
+            <div className="col-12 col-md-6">
               <Label htmlFor="telefono">Teléfono (opcional)</Label>
               <Input
                 id="telefono"
@@ -157,13 +156,13 @@ export function CandidateForm({ vacantes }: CandidateFormProps) {
                 placeholder="Ej. +51 999 999 999"
               />
             </div>
-            {error && <Alert variant="danger">{error}</Alert>}
-            <div className="mt-1">
+            {error && <div className="col-12"><Alert variant="danger">{error}</Alert></div>}
+            <div className="col-12">
               <Button onClick={guardar} disabled={isPending} className="w-100">
                 {isPending ? "Guardando..." : "Guardar candidato"}
               </Button>
             </div>
-          </>
+          </div>
         )}
       </CardBody>
 

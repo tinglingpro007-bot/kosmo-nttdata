@@ -120,4 +120,19 @@ describe("registro con SQLite", () => {
       sqlite.close();
     }
   });
+
+  it("rechaza una vacante que no está abierta", () => {
+    // Arrange
+    const { sqlite, database } = prepare();
+    try {
+      database.update(schema.vacantes).set({ estado: "Suspendida" }).where(eq(schema.vacantes.id, "analista")).run();
+      // Act
+      const result = registrarCandidato(database, { nombre: "Ana", email: "ana@example.com", vacanteId: "analista" });
+      // Assert
+      expect(result.success).toBe(false);
+      expect(database.select().from(schema.candidatos).all()).toHaveLength(0);
+    } finally {
+      sqlite.close();
+    }
+  });
 });

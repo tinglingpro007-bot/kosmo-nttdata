@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Briefcase } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
+import { BadgeStatus } from "@/components/ui/badge-status";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -41,6 +42,7 @@ export function VacanteForm() {
   const [form, setForm] = useState<VacanteInput>(FORM_INICIAL);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [duplicado, setDuplicado] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -70,6 +72,7 @@ export function VacanteForm() {
   };
 
   const guardar = (force: boolean) => {
+    setError(null);
     startTransition(async () => {
       const resultado: CrearVacanteResultado = await crearVacanteAction(form, force);
       if (resultado.success) {
@@ -82,6 +85,13 @@ export function VacanteForm() {
         setDuplicado(true);
       } else {
         setErrores(resultado.errores ?? {});
+        setError(resultado.error ?? "Revisa los datos de la vacante antes de guardar.");
+        setDuplicado(false);
+        if (resultado.errores?.cargo || resultado.errores?.area || resultado.errores?.fechaApertura) {
+          setPaso(1);
+        } else if (resultado.errores?.requisitos) {
+          setPaso(2);
+        }
       }
     });
   };
@@ -99,6 +109,8 @@ export function VacanteForm() {
       </CardHeader>
       <CardBody>
         <Steps steps={PASOS} currentStep={paso} className="mb-4 px-0" />
+
+        {error && <Alert variant="danger">{error}</Alert>}
 
         {paso === 1 && (
           <div className="d-flex flex-column gap-3">
@@ -167,6 +179,10 @@ export function VacanteForm() {
               <ResumenItem label="Área solicitante" valor={form.area} />
               <ResumenItem label="Requisitos" valor={form.requisitos} />
               <ResumenItem label="Fecha de apertura" valor={form.fechaApertura} />
+              <div className="d-flex justify-content-between align-items-center gap-3">
+                <span className="text-secondary small">Estado inicial</span>
+                <BadgeStatus status="active" label="Abierta" />
+              </div>
             </div>
           </div>
         )}

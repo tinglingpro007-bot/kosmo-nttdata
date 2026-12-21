@@ -37,6 +37,8 @@ export function validarVacanteParaPostulacion(vacante: VacanteParaPostulacion): 
   const errores: Record<string, string> = {};
   if (vacante.estado.trim().toLowerCase() === "cerrada") {
     errores.estado = "La vacante seleccionada está cerrada.";
+  } else if (vacante.estado !== "Abierta") {
+    errores.estado = "La vacante seleccionada no está abierta.";
   }
   if (!vacante.area.trim()) errores.area = "Falta el área solicitante de la vacante.";
   if (!vacante.cargo.trim()) errores.cargo = "Falta el cargo de la vacante.";

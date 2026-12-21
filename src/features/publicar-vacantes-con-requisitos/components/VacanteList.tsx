@@ -14,7 +14,6 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -92,20 +91,20 @@ export function VacanteList({
             <>
               <div className="flex-grow-1">
                 <Label htmlFor="filtroArea">Filtrar por área</Label>
-                <Select
+                <Input
                   id="filtroArea"
                   value={areaSeleccionada}
                   onChange={(e) => setAreaSeleccionada(e.target.value)}
-                >
-                  <option value="">Todas las áreas</option>
+                  list="areas-disponibles"
+                  placeholder="Todas las áreas"
+                />
+                <datalist id="areas-disponibles">
                   {areas.map((area) => (
-                    <option key={area} value={area}>
-                      {area}
-                    </option>
+                    <option key={area} value={area} />
                   ))}
-                </Select>
+                </datalist>
               </div>
-              <Button variant="secondary" onClick={() => setAreaAplicada(areaSeleccionada)}>
+              <Button variant="secondary" onClick={() => setAreaAplicada(areaSeleccionada.trim())}>
                 <Filter size={16} /> Aplicar filtro
               </Button>
               {areaAplicada && (
@@ -123,17 +122,17 @@ export function VacanteList({
           )}
         </div>
 
-        {vacantes.length === 0 ? (
-          <EmptyState
-            icon={Briefcase}
-            title="Aún no hay vacantes registradas"
-            description="Registra una nueva vacante para comenzar el proceso de selección."
-          />
-        ) : sinResultadosPorFiltro ? (
+        {sinResultadosPorFiltro ? (
           <EmptyState
             icon={Search}
             title="No se encontraron vacantes para el área seleccionada"
             description="Prueba con otra área o limpia el filtro."
+          />
+        ) : vacantes.length === 0 ? (
+          <EmptyState
+            icon={Briefcase}
+            title="Aún no hay vacantes registradas"
+            description="Registra una nueva vacante para comenzar el proceso de selección."
           />
         ) : filtradas.length === 0 ? (
           <EmptyState
@@ -157,12 +156,11 @@ export function VacanteList({
               {filtradas.map((v) => (
                 <TableRow
                   key={v.id}
-                  style={{ cursor: onSelect ? "pointer" : "default" }}
                   onClick={() => onSelect?.(v.id)}
                 >
                   <TableCell className="fw-semibold text-dark">{v.cargo}</TableCell>
                   <TableCell>{v.area}</TableCell>
-                  <TableCell className="text-muted" style={{ maxWidth: "16rem" }}>
+                  <TableCell className="text-muted">
                     {v.requisitos}
                   </TableCell>
                   <TableCell>{v.fechaApertura}</TableCell>
