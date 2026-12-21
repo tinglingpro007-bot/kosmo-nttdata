@@ -25,3 +25,26 @@ export function validarCandidato(input: CandidatoInput): ResultadoValidacion {
 
   return { ok: Object.keys(errores).length === 0, errores };
 }
+
+export interface VacanteParaPostulacion {
+  estado: string;
+  cargo: string;
+  area: string;
+  fechaApertura: string;
+}
+
+export function validarVacanteParaPostulacion(vacante: VacanteParaPostulacion): ResultadoValidacion {
+  const errores: Record<string, string> = {};
+  if (vacante.estado.trim().toLowerCase() === "cerrada") {
+    errores.estado = "La vacante seleccionada está cerrada.";
+  }
+  if (!vacante.area.trim()) errores.area = "Falta el área solicitante de la vacante.";
+  if (!vacante.cargo.trim()) errores.cargo = "Falta el cargo de la vacante.";
+  if (!vacante.fechaApertura.trim()) errores.fechaApertura = "Falta la fecha de apertura de la vacante.";
+  return { ok: Object.keys(errores).length === 0, errores };
+}
+
+export function yaTienePostulacion(email: string, candidatos: readonly { email: string }[]): boolean {
+  const normalizado = email.trim().toLowerCase();
+  return candidatos.some((candidato) => candidato.email.trim().toLowerCase() === normalizado);
+}

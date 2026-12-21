@@ -30,6 +30,7 @@ export const vacanteHistorial = sqliteTable("vacante_historial", {
   detalle: text("detalle"),
 });
 
+// Cada fila representa una postulación en el proceso compartido actual.
 export const candidatos = sqliteTable("candidatos", {
   id: text("id").primaryKey(),
   nombre: text("nombre").notNull(),

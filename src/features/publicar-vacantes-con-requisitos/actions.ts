@@ -6,12 +6,9 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { candidatos, vacanteHistorial, vacantes } from "@/db/schema";
-import {
-  ESTADO_CANDIDATO_INICIAL,
-  validarCandidato,
-  type CandidatoInput,
-} from "@/domain/candidatos";
+import { vacanteHistorial, vacantes } from "@/db/schema";
+import { registrarCandidato } from "@/db/candidate-registration";
+import type { CandidatoInput } from "@/domain/candidatos";
 import {
   ESTADO_VACANTE_INICIAL,
   esDuplicadoPotencial,
@@ -130,32 +127,15 @@ export async function actualizarRequisitosAction(
 export async function registrarCandidatoAction(
   input: CandidatoInput,
 ): Promise<RegistrarCandidatoResultado> {
-  const validacion = validarCandidato(input);
-  if (!validacion.ok) {
-    return { success: false, errores: validacion.errores };
+  try {
+    const result = registrarCandidato(db, input);
+    if (result.success) {
+      revalidatePath(RUTA);
+      revalidatePath("/registrar-candidatos-a-vacantes");
+    }
+    return result;
+  } catch (error) {
+    console.error("Error al registrar candidato:", error);
+    return { success: false, error: "No se pudo guardar la postulación. Inténtalo nuevamente." };
   }
-
-  const [vacante] = await db
-    .select()
-    .from(vacantes)
-    .where(eq(vacantes.id, input.vacanteId));
-
-  if (!vacante) {
-    return { success: false, error: "La vacante seleccionada no existe." };
-  }
-  if (vacante.estado !== "Abierta") {
-    return { success: false, error: "La vacante seleccionada no está abierta." };
-  }
-
-  await db.insert(candidatos).values({
-    id: randomUUID(),
-    nombre: input.nombre.trim(),
-    email: input.email.trim(),
-    telefono: input.telefono?.trim() ? input.telefono.trim() : null,
-    vacanteId: input.vacanteId,
-    estado: ESTADO_CANDIDATO_INICIAL,
-  });
-
-  revalidatePath(RUTA);
-  return { success: true, mensaje: "Candidato registrado correctamente" };
 }

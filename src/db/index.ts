@@ -20,13 +20,8 @@ function openSqliteDatabase(): Database.Database {
     }
     return new Database(cleanPath);
   } catch (err) {
-    console.warn(`[db] No se pudo abrir base de datos en '${cleanPath}':`, err);
-    try {
-      return new Database(":memory:");
-    } catch (fallbackErr) {
-      console.warn("[db] No se pudo abrir base de datos en memoria:", fallbackErr);
-      throw err;
-    }
+    console.error(`[db] No se pudo abrir base de datos en '${cleanPath}':`, err);
+    throw err;
   }
 }
 

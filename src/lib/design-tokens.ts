@@ -1,45 +1,55 @@
+export interface BrandTokens {
+  personality: string;
+  domain: string;
+}
+
+export interface ColorTokens {
+  primary: string;
+  primaryRgb: string;
+  secondary: string;
+  secondaryRgb: string;
+  success: string;
+  successRgb: string;
+  warning: string;
+  warningRgb: string;
+  danger: string;
+  dangerRgb: string;
+  accent: string;
+  accentRgb: string;
+  bodyBg: string;
+  cardBg: string;
+  mutedBg: string;
+  mutedText: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+}
+
+export interface TypographyTokens {
+  fontFamily: string;
+  fontHeading: string;
+}
+
+export interface ShapeTokens {
+  radius: string;
+  radiusSm: string;
+  radiusLg: string;
+  shadowSm: string;
+  shadow: string;
+  shadowLg: string;
+}
+
+export interface LayoutTokens {
+  shell: "sidebar" | "top_nav" | "minimal";
+  density: "compact" | "comfortable" | "spacious";
+}
+
 export interface DesignTokens {
-  brand: {
-    personality: string;
-    domain: string;
-  };
-  colors: {
-    primary: string;
-    primaryRgb: string;
-    secondary: string;
-    secondaryRgb: string;
-    success: string;
-    successRgb: string;
-    warning: string;
-    warningRgb: string;
-    danger: string;
-    dangerRgb: string;
-    accent: string;
-    accentRgb: string;
-    bodyBg: string;
-    cardBg: string;
-    mutedBg: string;
-    mutedText: string;
-    border: string;
-    text: string;
-    textSecondary: string;
-  };
-  typography: {
-    fontFamily: string;
-    fontHeading: string;
-  };
-  shape: {
-    radius: string;
-    radiusSm: string;
-    radiusLg: string;
-    shadowSm: string;
-    shadow: string;
-    shadowLg: string;
-  };
-  layout: {
-    shell: "sidebar" | "top_nav" | "minimal";
-    density: "compact" | "comfortable" | "spacious";
-  };
+  brand: BrandTokens;
+  colors: ColorTokens;
+  typography: TypographyTokens;
+  shape: ShapeTokens;
+  layout: LayoutTokens;
 }
 
 export const designTokens: DesignTokens = {
@@ -48,21 +58,21 @@ export const designTokens: DesignTokens = {
     domain: "workflow",
   },
   colors: {
-    primary: "#0074af",
-    primaryRgb: "0, 116, 175",
-    secondary: "#806d62",
-    secondaryRgb: "128, 109, 98",
+    primary: "#0077aa",
+    primaryRgb: "0, 119, 170",
+    secondary: "#816d63",
+    secondaryRgb: "129, 109, 99",
     success: "#36912e",
     successRgb: "54, 145, 46",
     warning: "#cd8800",
     warningRgb: "205, 136, 0",
     danger: "#cc2827",
     dangerRgb: "204, 40, 39",
-    accent: "#7573d1",
-    accentRgb: "117, 115, 209",
-    bodyBg: "#f5fbff",
+    accent: "#6b76d2",
+    accentRgb: "107, 118, 210",
+    bodyBg: "#f5fbfe",
     cardBg: "#ffffff",
-    mutedBg: "#e5f1f7",
+    mutedBg: "#e5f1f6",
     mutedText: "#64748b",
     border: "#e2e8f0",
     text: "#1e293b",

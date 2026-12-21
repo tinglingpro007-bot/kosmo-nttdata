@@ -1,0 +1,1 @@
+export { registrarCandidatosManifest } from "./manifest";
